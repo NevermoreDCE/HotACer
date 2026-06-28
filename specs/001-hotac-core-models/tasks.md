@@ -1,4 +1,4 @@
-# Tasks: HotAC Core Data Models
+﻿# Tasks: HotAC Core Data Models
 
 **Branch**: `001-hotac-core-models`  
 **Feature**: Core data model for campaign and ship tracker  
@@ -14,16 +14,16 @@
 
 **Purpose**: Project initialization, database setup, middleware foundation
 
-- [ ] T001 Initialize backend TypeScript project structure with src/{models,services,api,middleware,db} directories
-- [ ] T002 Set up Azure Functions local development (Core Tools, func start, tsconfig.json, esbuild bundler)
+- [x] T001 Initialize backend TypeScript project structure with src/{models,services,api,middleware,db} directories
+- [x] T002 Set up Azure Functions local development (Core Tools, func start, tsconfig.json, esbuild bundler)
 - [ ] T003 Configure Cosmos DB Postgres API connection string and connection pooling in backend/src/db/connection.ts
 - [ ] T004 Create base middleware for request logging, error handling, CORS in backend/src/middleware/base.ts
 - [ ] T005 Set up Azure AD B2C authentication middleware with JWT token extraction in backend/src/middleware/auth.ts
-- [ ] T006 Initialize frontend Next.js project structure with src/{pages,components,hooks,services} directories
-- [ ] T007 Configure frontend environment variables for API endpoint, Auth config in frontend/.env.local
-- [ ] T008 Set up Vitest configuration with >80% coverage reporting in vitest.config.ts
-- [ ] T009 Set up Playwright configuration for e2e tests in playwright.config.ts
-- [ ] T010 Create shared TypeScript types/interfaces from data-model.md in backend/src/types/index.ts
+- [x] T006 Initialize frontend Next.js project structure with src/{pages,components,hooks,services} directories
+- [x] T007 Configure frontend environment variables for API endpoint, Auth config in frontend/.env.local
+- [x] T008 Set up Vitest configuration with >80% coverage reporting in vitest.config.ts
+- [x] T009 Set up Playwright configuration for e2e tests in playwright.config.ts
+- [x] T010 Create shared TypeScript types/interfaces from data-model.md in backend/src/types/index.ts
 
 ---
 
@@ -31,14 +31,14 @@
 
 **Purpose**: Core infrastructure required by all user stories
 
-- [ ] T011 [P] Create Cosmos DB schema migration (users, campaigns, pilots, ships, loadouts, encounters tables) in backend/src/db/migrations/001-create-schema.sql
-- [ ] T012 [P] Implement database connection and query helper functions in backend/src/db/client.ts
-- [ ] T013 [P] Create row-level security (RLS) middleware to extract user_id from JWT and filter queries in backend/src/middleware/rls.ts
-- [ ] T014 Implement soft delete query helper (WHERE deleted_at IS NULL) in backend/src/db/soft-delete.ts
-- [ ] T015 Create error response handler for 409 Conflict (optimistic lock version mismatch) in backend/src/middleware/error-handler.ts
+- [x] T011 [P] Create Cosmos DB schema migration (users, campaigns, pilots, ships, loadouts, encounters tables) in backend/src/db/migrations/001-create-schema.sql
+- [x] T012 [P] Implement database connection and query helper functions in backend/src/db/client.ts
+- [x] T013 [P] Create row-level security (RLS) middleware to extract user_id from JWT and filter queries in backend/src/middleware/rls.ts
+- [x] T014 Implement soft delete query helper (WHERE deleted_at IS NULL) in backend/src/db/soft-delete.ts
+- [x] T015 Create error response handler for 409 Conflict (optimistic lock version mismatch) in backend/src/middleware/error-handler.ts
 - [ ] T016 [P] Set up React Query provider and hooks for API caching in frontend/src/hooks/useQuery.ts
 - [ ] T017 [P] Create API client service with base axios configuration in frontend/src/services/api.ts
-- [ ] T018 [P] Implement Zod validation schemas for all entities in backend/src/validation/schemas.ts
+- [x] T018 [P] Implement Zod validation schemas for all entities in backend/src/validation/schemas.ts
 - [ ] T019 Create integration test utilities (test database, auth mocks) in backend/src/__tests__/setup.ts
 
 ---
@@ -56,11 +56,11 @@
 
 ### Backend Tasks (Campaigns & Pilots Model & Service)
 
-- [ ] T020 [US1] Create Campaign entity definition and TypeScript type in backend/src/types/campaign.ts
-- [ ] T021 [US1] Create Pilot entity definition and TypeScript type in backend/src/types/pilot.ts
-- [ ] T022 [US1] [P] Implement CampaignService class with createCampaign, getCampaign, listCampaigns, updateCampaign, deleteCampaign methods in backend/src/services/campaign-service.ts
-- [ ] T023 [US1] [P] Implement PilotService class with addPilot, getPilot, listPilots, updatePilotStatus, deletePilot methods in backend/src/services/pilot-service.ts
-- [ ] T024 [US1] Implement automatic callsign_number assignment in PilotService.addPilot (sequential per campaign) in backend/src/services/pilot-service.ts
+- [x] T020 [US1] Create Campaign entity definition and TypeScript type in backend/src/types/campaign.ts
+- [x] T021 [US1] Create Pilot entity definition and TypeScript type in backend/src/types/pilot.ts
+- [x] T022 [US1] [P] Implement CampaignService class with createCampaign, getCampaign, listCampaigns, updateCampaign, deleteCampaign methods in backend/src/services/campaign-service.ts
+- [x] T023 [US1] [P] Implement PilotService class with addPilot, getPilot, listPilots, updatePilotStatus, deletePilot methods in backend/src/services/pilot-service.ts
+- [x] T024 [US1] Implement automatic callsign_number assignment in PilotService.addPilot (sequential per campaign) in backend/src/services/pilot-service.ts
 
 ### Backend Tasks (Campaigns & Pilots API Endpoints)
 
@@ -78,7 +78,7 @@
 
 - [ ] T034 [US1] Create useQueryCampaigns custom hook with React Query in frontend/src/hooks/useQueryCampaigns.ts
 - [ ] T035 [US1] Create useMutateCampaign custom hook for create/update/delete in frontend/src/hooks/useMutateCampaign.ts
-- [ ] T036 [US1] [P] Create CampaignForm component with mobile-friendly inputs (44×44px, single-column) in frontend/src/components/CampaignForm.tsx
+- [ ] T036 [US1] [P] Create CampaignForm component with mobile-friendly inputs (44Ã—44px, single-column) in frontend/src/components/CampaignForm.tsx
 - [ ] T037 [US1] [P] Create CampaignList component with status filter in frontend/src/components/CampaignList.tsx
 - [ ] T038 [US1] [P] Create PilotForm component for adding pilots to campaign in frontend/src/components/PilotForm.tsx
 - [ ] T039 [US1] [P] Create PilotList component with status filter in frontend/src/components/PilotList.tsx
@@ -112,12 +112,12 @@
 
 ### Backend Tasks (Ship & Loadout Model & Service)
 
-- [ ] T051 [US2] Create Ship entity definition and TypeScript type in backend/src/types/ship.ts
-- [ ] T052 [US2] Create Loadout entity definition and TypeScript type in backend/src/types/loadout.ts
-- [ ] T053 [US2] [P] Implement ShipService class with createShip, getShip, listShips, updateShipDamage, updateShipLoadout methods in backend/src/services/ship-service.ts
-- [ ] T054 [US2] [P] Implement LoadoutService class with createLoadout, updateLoadout, validateLoadout (cost, compatibility) in backend/src/services/loadout-service.ts
+- [x] T051 [US2] Create Ship entity definition and TypeScript type in backend/src/types/ship.ts
+- [x] T052 [US2] Create Loadout entity definition and TypeScript type in backend/src/types/loadout.ts
+- [x] T053 [US2] [P] Implement ShipService class with createShip, getShip, listShips, updateShipDamage, updateShipLoadout methods in backend/src/services/ship-service.ts
+- [x] T054 [US2] [P] Implement LoadoutService class with createLoadout, updateLoadout, validateLoadout (cost, compatibility) in backend/src/services/loadout-service.ts
 - [ ] T055 [US2] Add skill upgrade methods to PilotService: purchaseSkill(XP cost) with validation in backend/src/services/pilot-service.ts
-- [ ] T056 [US2] Create HotAC v0.7 validation rules (weapon compatibility, skill limits) in backend/src/validation/hotac-rules.ts
+- [x] T056 [US2] Create HotAC v0.7 validation rules (weapon compatibility, skill limits) in backend/src/validation/hotac-rules.ts
 
 ### Backend Tasks (Ship & Loadout API Endpoints)
 
@@ -167,9 +167,9 @@
 
 ### Backend Tasks (Encounter Model & Service)
 
-- [ ] T082 [US3] Create Encounter entity definition and TypeScript type in backend/src/types/encounter.ts
-- [ ] T083 [US3] [P] Implement EncounterService class with recordEncounter, getEncounter, listEncounters, calculatePilotStats methods in backend/src/services/encounter-service.ts
-- [ ] T084 [US3] [P] Implement encounter snapshot logic: on encounter creation, serialize each participating pilot's current ship+loadout+pilot-stats into `ship_snapshots` JSONB column (immutable after write) in backend/src/services/encounter-service.ts
+- [x] T082 [US3] Create Encounter entity definition and TypeScript type in backend/src/types/encounter.ts
+- [x] T083 [US3] [P] Implement EncounterService class with recordEncounter, getEncounter, listEncounters, calculatePilotStats methods in backend/src/services/encounter-service.ts
+- [x] T084 [US3] [P] Implement encounter snapshot logic: on encounter creation, serialize each participating pilot's current ship+loadout+pilot-stats into `ship_snapshots` JSONB column (immutable after write) in backend/src/services/encounter-service.ts
 - [ ] T085 [US3] Add helper to calculate kill credit and damage metrics from pilot performance data in backend/src/services/encounter-service.ts
 
 ### Backend Tasks (Encounter API Endpoints)
@@ -215,8 +215,8 @@
 
 ### Backend Tasks (Relationships & Integrity)
 
-- [ ] T106 [US4] Implement cascade soft-delete logic in CampaignService.deleteCampaign (campaign → pilots → ships → encounters) in backend/src/services/campaign-service.ts
-- [ ] T107 [US4] Implement cascade soft-delete logic in PilotService.deletePilot (pilot → ships, encounters reference preserved) in backend/src/services/pilot-service.ts
+- [ ] T106 [US4] Implement cascade soft-delete logic in CampaignService.deleteCampaign (campaign â†’ pilots â†’ ships â†’ encounters) in backend/src/services/campaign-service.ts
+- [ ] T107 [US4] Implement cascade soft-delete logic in PilotService.deletePilot (pilot â†’ ships, encounters reference preserved) in backend/src/services/pilot-service.ts
 - [ ] T108 [US4] Implement cascade soft-delete logic in ShipService.deleteShip in backend/src/services/ship-service.ts
 - [ ] T109 [US4] [P] Add foreign key constraint validation in LoadoutService (loadout.ship_id must reference existing ship) in backend/src/services/loadout-service.ts
 - [ ] T110 [US4] [P] Add foreign key constraint validation in EncounterService (encounter.campaign_id, pilot_ids must reference existing entities) in backend/src/services/encounter-service.ts
@@ -316,19 +316,19 @@
 
 ## Format Validation
 
-✅ **All tasks follow format**: `- [ ] [TaskID] [P?] [Story?] Description with file path`
+âœ… **All tasks follow format**: `- [ ] [TaskID] [P?] [Story?] Description with file path`
 
-✅ **Checklist items**: All tasks use `- [ ]` markdown checkbox format
+âœ… **Checklist items**: All tasks use `- [ ]` markdown checkbox format
 
-✅ **Task IDs**: Sequential T001-T137 in execution order
+âœ… **Task IDs**: Sequential T001-T137 in execution order
 
-✅ **Parallelizable tasks**: Marked with `[P]` when independent (different files, no blocking dependencies)
+âœ… **Parallelizable tasks**: Marked with `[P]` when independent (different files, no blocking dependencies)
 
-✅ **Story labels**: Phase 3-6 tasks marked with `[US1]`, `[US2]`, `[US3]`, or `[US4]`
+âœ… **Story labels**: Phase 3-6 tasks marked with `[US1]`, `[US2]`, `[US3]`, or `[US4]`
 
-✅ **File paths**: All tasks include exact relative paths (backend/src/*, frontend/src/*)
+âœ… **File paths**: All tasks include exact relative paths (backend/src/*, frontend/src/*)
 
-✅ **Independent testability**: Each user story has independent test criteria and can be implemented/tested separately
+âœ… **Independent testability**: Each user story has independent test criteria and can be implemented/tested separately
 
 ---
 
@@ -341,3 +341,4 @@
 - [x] Test coverage integrated per user story
 - [x] Performance and security tasks included
 - [x] All tasks follow strict checklist format with file paths
+
