@@ -1,0 +1,59 @@
+{
+  "title": "Ships API Endpoints",
+  "description": "REST endpoints for ship and loadout management",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/pilots/{pilotId}/ships",
+      "summary": "Create ship for pilot",
+      "requestBody": {
+        "properties": {
+          "chassis": { "type": "string" },
+          "shields_max": { "type": "integer" },
+          "hull_points_max": { "type": "integer" },
+          "agility": { "type": "integer" }
+        },
+        "required": ["chassis"]
+      },
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/pilots/{pilotId}/ships",
+      "summary": "List pilot's ships",
+      "queryParams": {
+        "status": { "type": "string", "enum": ["active", "destroyed", "retired"] }
+      },
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/pilots/{pilotId}/ships/{shipId}",
+      "summary": "Update ship (damage, loadout)",
+      "requestBody": {
+        "properties": {
+          "shields_current": { "type": "integer" },
+          "hull_points_current": { "type": "integer" },
+          "system_damage": { "type": "array" },
+          "loadout_id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer" }
+        }
+      },
+      "status": 200,
+      "status_on_conflict": 409
+    },
+    {
+      "method": "POST",
+      "path": "/api/ships/{shipId}/loadouts",
+      "summary": "Create/update loadout",
+      "requestBody": {
+        "properties": {
+          "weapons": { "type": "array" },
+          "upgrades": { "type": "array" },
+          "cost_points": { "type": "integer" }
+        }
+      },
+      "status": 201
+    }
+  ]
+}

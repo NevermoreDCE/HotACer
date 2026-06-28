@@ -1,0 +1,50 @@
+{
+  "title": "Pilots API Endpoints",
+  "description": "REST endpoints for pilot management within campaigns",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/campaigns/{campaignId}/pilots",
+      "summary": "Add pilot to campaign",
+      "requestBody": {
+        "properties": {
+          "player_name": { "type": "string" },
+          "pilot_name": { "type": "string" },
+          "faction": { "type": "string" }
+        },
+        "required": ["player_name"]
+      },
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/campaigns/{campaignId}/pilots",
+      "summary": "List pilots in campaign",
+      "queryParams": {
+        "status": { "type": "string", "enum": ["active", "KIA", "retired", "inactive"] }
+      },
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/campaigns/{campaignId}/pilots/{pilotId}",
+      "summary": "Update pilot (status, skills, XP)",
+      "requestBody": {
+        "properties": {
+          "status": { "type": "string" },
+          "pilot_skill": { "type": "integer" },
+          "experience_points": { "type": "integer" },
+          "version": { "type": "integer" }
+        }
+      },
+      "status": 200,
+      "status_on_conflict": 409
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/campaigns/{campaignId}/pilots/{pilotId}",
+      "summary": "Soft-delete pilot",
+      "status": 204
+    }
+  ]
+}

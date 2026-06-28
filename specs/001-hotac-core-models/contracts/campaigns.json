@@ -1,0 +1,102 @@
+{
+  "title": "Campaigns API Endpoints",
+  "description": "REST endpoints for campaign management",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/campaigns",
+      "summary": "Create campaign",
+      "requestBody": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "maxLength": 255 },
+          "campaign_notes": { "type": "string", "nullable": true }
+        },
+        "required": ["name"]
+      },
+      "responseBody": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "status": { "type": "string", "enum": ["active", "paused", "completed"] },
+          "created_at": { "type": "string", "format": "date-time" },
+          "version": { "type": "integer" }
+        }
+      },
+      "status": 201,
+      "auth": "required"
+    },
+    {
+      "method": "GET",
+      "path": "/api/campaigns",
+      "summary": "List user's campaigns",
+      "queryParams": {
+        "status": { "type": "string", "enum": ["active", "paused", "completed"], "nullable": true },
+        "limit": { "type": "integer", "default": 20 },
+        "offset": { "type": "integer", "default": 0 }
+      },
+      "responseBody": {
+        "type": "object",
+        "properties": {
+          "campaigns": {
+            "type": "array",
+            "items": { "type": "object" }
+          },
+          "total": { "type": "integer" }
+        }
+      },
+      "status": 200,
+      "auth": "required"
+    },
+    {
+      "method": "GET",
+      "path": "/api/campaigns/{id}",
+      "summary": "Get campaign details",
+      "pathParams": {
+        "id": { "type": "string", "format": "uuid" }
+      },
+      "responseBody": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "status": { "type": "string" }
+        }
+      },
+      "status": 200,
+      "auth": "required"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/campaigns/{id}",
+      "summary": "Update campaign",
+      "requestBody": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "status": { "type": "string" },
+          "version": { "type": "integer" }
+        }
+      },
+      "responseBody": { "type": "object" },
+      "status": 200,
+      "status_on_conflict": 409,
+      "auth": "required"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/campaigns/{id}",
+      "summary": "Soft-delete campaign",
+      "status": 204,
+      "auth": "required"
+    }
+  ],
+  "error_responses": {
+    "400": "Bad Request (validation error)",
+    "401": "Unauthorized (missing/invalid auth)",
+    "403": "Forbidden (row-level security violation)",
+    "404": "Not Found",
+    "409": "Conflict (optimistic lock version mismatch)"
+  }
+}

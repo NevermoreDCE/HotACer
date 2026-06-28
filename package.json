@@ -1,0 +1,26 @@
+{
+  "name": "hotacer",
+  "version": "1.0.0",
+  "description": "HotAC v0.7 campaign tracker and player ship builder",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NevermoreDCE/HotACer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/NevermoreDCE/HotACer/issues"
+  },
+  "homepage": "https://github.com/NevermoreDCE/HotACer#readme",
+  "devDependencies": {
+    "@types/node": "^26.0.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^6.0.3"
+  }
+}

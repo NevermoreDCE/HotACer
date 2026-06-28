@@ -1,0 +1,41 @@
+{
+  "title": "Encounters API Endpoints",
+  "description": "REST endpoints for encounter recording and retrieval",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/campaigns/{campaignId}/encounters",
+      "summary": "Record encounter",
+      "requestBody": {
+        "properties": {
+          "encounter_date": { "type": "string", "format": "date" },
+          "enemy_type": { "type": "string" },
+          "enemy_count": { "type": "integer" },
+          "outcome": { "type": "string", "enum": ["win", "loss", "draw"] },
+          "pilot_performance": { "type": "array" },
+          "encounter_notes": { "type": "string" }
+        },
+        "required": ["encounter_date", "outcome", "pilot_performance"]
+      },
+      "status": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/campaigns/{campaignId}/encounters",
+      "summary": "List encounters in campaign",
+      "queryParams": {
+        "start_date": { "type": "string", "format": "date" },
+        "end_date": { "type": "string", "format": "date" },
+        "enemy_type": { "type": "string" },
+        "outcome": { "type": "string", "enum": ["win", "loss", "draw"] }
+      },
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/campaigns/{campaignId}/encounters/{encounterId}",
+      "summary": "Get encounter details (with historical ship snapshot)",
+      "status": 200
+    }
+  ]
+}
