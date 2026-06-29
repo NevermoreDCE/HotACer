@@ -72,6 +72,10 @@ export async function updateShip(
 }
 
 export async function deleteShip(id: string, pilotId: string): Promise<void> {
+  await query(
+    `UPDATE loadouts SET deleted_at = NOW(), updated_at = NOW() WHERE ship_id = $1 AND deleted_at IS NULL`,
+    [id]
+  );
   const count = await softDelete('ships', id);
   if (count === 0) throw Object.assign(new Error('Ship not found'), { code: 'NOT_FOUND' });
   void pilotId; // pilotId used for RLS validation at API layer

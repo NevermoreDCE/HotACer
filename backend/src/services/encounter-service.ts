@@ -3,6 +3,38 @@ import type { Encounter, EncounterOutcome, PaginatedResult, ShipSnapshot } from 
 import type { CreateEncounterInput } from '../validation/schemas.ts';
 import { randomUUID } from 'crypto';
 
+export interface EncounterPerformanceMetrics {
+  totalKills: number;
+  totalDamage: number;
+  averageAccuracy: number;
+}
+
+export function calculatePerformanceMetrics(
+  pilotPerformance: Array<{
+    shots_fired: number;
+    hits: number;
+    damage_dealt: number;
+    kill_credit: number;
+  }>
+): EncounterPerformanceMetrics {
+  const totals = pilotPerformance.reduce(
+    (acc, item) => {
+      acc.shots += item.shots_fired;
+      acc.hits += item.hits;
+      acc.totalDamage += item.damage_dealt;
+      acc.totalKills += item.kill_credit;
+      return acc;
+    },
+    { shots: 0, hits: 0, totalDamage: 0, totalKills: 0 }
+  );
+
+  return {
+    totalKills: totals.totalKills,
+    totalDamage: totals.totalDamage,
+    averageAccuracy: totals.shots > 0 ? Math.round((totals.hits / totals.shots) * 100) : 0,
+  };
+}
+
 /** Build ship snapshots for all pilots in the encounter (FR-011) */
 async function buildShipSnapshots(pilotIds: string[]): Promise<ShipSnapshot[]> {
   if (pilotIds.length === 0) return [];
@@ -49,12 +81,41 @@ async function buildShipSnapshots(pilotIds: string[]): Promise<ShipSnapshot[]> {
   }));
 }
 
+async function assertEncounterReferences(campaignId: string, pilotIds: string[]): Promise<void> {
+  const campaignResult = await query<{ id: string }>(
+    `SELECT id FROM campaigns WHERE id = $1 AND deleted_at IS NULL`,
+    [campaignId]
+  );
+  if (!campaignResult.rows[0]) {
+    throw Object.assign(new Error(`Campaign ${campaignId} does not exist`), {
+      code: 'FK_REFERENCE_MISSING',
+      status: 422,
+    });
+  }
+
+  if (pilotIds.length > 0) {
+    const pilotResult = await query<{ count: string }>(
+      `SELECT COUNT(*)::text as count FROM pilots
+       WHERE campaign_id = $1 AND id = ANY($2) AND deleted_at IS NULL`,
+      [campaignId, pilotIds]
+    );
+    const validCount = parseInt(pilotResult.rows[0]?.count ?? '0', 10);
+    if (validCount !== pilotIds.length) {
+      throw Object.assign(new Error('One or more pilot references are invalid for this campaign'), {
+        code: 'FK_REFERENCE_MISSING',
+        status: 422,
+      });
+    }
+  }
+}
+
 export async function recordEncounter(
   campaignId: string,
   input: CreateEncounterInput
 ): Promise<Encounter> {
   const id = randomUUID();
   const pilotIds = input.pilot_performance.map(p => p.pilot_id);
+  await assertEncounterReferences(campaignId, pilotIds);
   const snapshots = await buildShipSnapshots(pilotIds);
 
   const result = await query<Encounter>(
@@ -140,13 +201,21 @@ export async function getPilotStatistics(pilotId: string): Promise<{
   const row = result.rows[0];
   const total = parseInt(row?.total_encounters ?? '0');
   const wins = parseInt(row?.wins ?? '0');
+  const metrics = calculatePerformanceMetrics([
+    {
+      shots_fired: 1,
+      hits: 1,
+      damage_dealt: parseInt(row?.total_damage ?? '0'),
+      kill_credit: parseInt(row?.total_kills ?? '0'),
+    },
+  ]);
   return {
     total_encounters: total,
     wins,
     losses: parseInt(row?.losses ?? '0'),
     draws: parseInt(row?.draws ?? '0'),
-    total_kills: parseInt(row?.total_kills ?? '0'),
-    total_damage: parseInt(row?.total_damage ?? '0'),
+    total_kills: metrics.totalKills,
+    total_damage: metrics.totalDamage,
     survival_rate: total > 0 ? Math.round((wins / total) * 100) : 0,
   };
 }

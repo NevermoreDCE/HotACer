@@ -1,9 +1,18 @@
 import type { HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import jwt from 'jsonwebtoken';
+import { resolveSecret } from '../services/key-vault.ts';
 
 export interface AuthContext {
   userId: string;
   email: string;
+}
+
+function extractBearerToken(request: HttpRequest): string | null {
+  const authHeader = request.headers.get('Authorization');
+  if (!authHeader?.startsWith('Bearer ')) {
+    return null;
+  }
+  return authHeader.slice(7).trim();
 }
 
 declare module '@azure/functions' {
@@ -20,22 +29,27 @@ export async function authenticate(
   request: HttpRequest,
   context: InvocationContext
 ): Promise<HttpResponseInit | null> {
-  const authHeader = request.headers.get('Authorization');
-  if (!authHeader?.startsWith('Bearer ')) {
+  const token = extractBearerToken(request);
+  if (!token) {
     return { status: 401, jsonBody: { error: 'Unauthorized', message: 'Missing Authorization header' } };
   }
-
-  const token = authHeader.slice(7);
-  const secret = process.env['JWT_SECRET'];
+  const secret = await resolveSecret('JWT_SECRET');
   if (!secret) {
-    context.error('JWT_SECRET environment variable not configured');
+    context.error('JWT secret is not configured (env or Key Vault)');
     return { status: 500, jsonBody: { error: 'Internal Server Error', message: 'Auth not configured' } };
   }
 
   try {
-    const decoded = jwt.verify(token, secret) as jwt.JwtPayload;
+    const decoded = jwt.verify(token, secret, {
+      audience: process.env['JWT_AUDIENCE'],
+      issuer: process.env['JWT_ISSUER'],
+    }) as jwt.JwtPayload;
     const userId = decoded['sub'] ?? decoded['oid'];
-    const email = decoded['email'] ?? decoded['preferred_username'] ?? '';
+    const emails = decoded['emails'];
+    const email =
+      decoded['email'] ??
+      decoded['preferred_username'] ??
+      (Array.isArray(emails) && typeof emails[0] === 'string' ? emails[0] : '');
     if (!userId || typeof userId !== 'string') {
       return { status: 401, jsonBody: { error: 'Unauthorized', message: 'Invalid token: missing sub' } };
     }

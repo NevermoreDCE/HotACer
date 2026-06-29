@@ -10,7 +10,6 @@
 *.userosscache
 *.sln.docstates
 *.env
-.github/
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -258,6 +257,21 @@ _pkginfo.txt
 # files ending in .cache can be ignored
 *.[Cc]ache
 # but keep track of directories ending in .cache
+
+# HotAC Node/TypeScript artifacts
+node_modules/
+dist/
+build/
+coverage/
+.next/
+*.tsbuildinfo
+.env*
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
 !?*.[Cc]ache/
 
 # Others
@@ -428,3 +442,13 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# HotAC TypeScript/Node artifacts
+dist/
+build/
+coverage/
+*.log
+.env*
+.DS_Store
+Thumbs.db
+.idea/

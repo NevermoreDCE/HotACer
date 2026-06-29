@@ -92,7 +92,13 @@ export async function updatePilot(
 }
 
 export async function deletePilot(id: string, campaignId: string): Promise<void> {
-  // Soft-delete ships before pilot
+  // Soft-delete dependent loadouts and ships; encounters remain immutable history.
+  await query(
+    `UPDATE loadouts l SET deleted_at = NOW(), updated_at = NOW()
+     FROM ships s
+     WHERE l.ship_id = s.id AND s.pilot_id = $1 AND l.deleted_at IS NULL`,
+    [id]
+  );
   await query(
     `UPDATE ships SET deleted_at = NOW(), updated_at = NOW() WHERE pilot_id = $1 AND deleted_at IS NULL`,
     [id]

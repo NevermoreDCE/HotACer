@@ -30,6 +30,21 @@ export async function getCampaign(id: string, userId: string): Promise<Campaign>
   return row;
 }
 
+export async function getCampaignById(
+  id: string,
+  userId: string,
+  options?: { includeDeleted?: boolean }
+): Promise<Campaign> {
+  const whereDeleted = options?.includeDeleted ? 'TRUE' : 'deleted_at IS NULL';
+  const result = await query<Campaign>(
+    `SELECT * FROM campaigns WHERE id = $1 AND created_by = $2 AND ${whereDeleted}`,
+    [id, userId]
+  );
+  const row = result.rows[0];
+  if (!row) throw Object.assign(new Error('Campaign not found'), { code: 'NOT_FOUND' });
+  return row;
+}
+
 export async function listCampaigns(
   userId: string,
   opts: { status?: CampaignStatus; limit?: number; offset?: number; includeDeleted?: boolean }
@@ -73,7 +88,18 @@ export async function updateCampaign(
 
 export async function deleteCampaign(id: string, userId: string): Promise<void> {
   await withTransaction(async (client) => {
-    // Cascade soft-delete: campaign → pilots → ships
+    // Cascade soft-delete: campaign → pilots → ships → encounters
+    await client.query(
+      `UPDATE encounters SET deleted_at = NOW() WHERE campaign_id = $1 AND deleted_at IS NULL`,
+      [id]
+    );
+    await client.query(
+      `UPDATE loadouts l SET deleted_at = NOW(), updated_at = NOW()
+       FROM ships s
+       JOIN pilots p ON p.id = s.pilot_id
+       WHERE l.ship_id = s.id AND p.campaign_id = $1 AND l.deleted_at IS NULL`,
+      [id]
+    );
     await client.query(
       `UPDATE ships s SET deleted_at = NOW(), updated_at = NOW()
        FROM pilots p WHERE s.pilot_id = p.id AND p.campaign_id = $1 AND s.deleted_at IS NULL`,

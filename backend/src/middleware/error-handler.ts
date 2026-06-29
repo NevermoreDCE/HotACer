@@ -14,6 +14,10 @@ export function handleError(err: unknown): HttpResponseInit {
   const error = err as AppError;
   const code = error.code;
 
+
+  if (code === 'RATE_LIMIT_EXCEEDED') {
+    return { status: 429, jsonBody: { error: 'Too Many Requests', message: error.message } };
+  }
   if (code === 'VERSION_CONFLICT') {
     return {
       status: 409,
@@ -32,6 +36,16 @@ export function handleError(err: unknown): HttpResponseInit {
   }
   if (code === 'VALIDATION') {
     return { status: 400, jsonBody: { error: 'Bad Request', message: error.message } };
+  }
+  if (code === 'FK_VIOLATION') {
+    return { status: 409, jsonBody: { error: 'Foreign key violation', message: error.message } };
+  }
+  if (code === 'FK_REFERENCE_MISSING') {
+    return { status: 422, jsonBody: { error: 'Invalid relationship reference', message: error.message } };
+  }
+
+  if (typeof error.message === 'string' && /foreign key/i.test(error.message)) {
+    return { status: 409, jsonBody: { error: 'Foreign key violation', message: error.message } };
   }
 
   console.error('Unhandled error', err);

@@ -1,0 +1,12 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "DATABASE_URL": "postgres://postgres:postgres@localhost:5432/hotac",
+    "JWT_SECRET": "hotac-test-secret",
+    "JWT_AUDIENCE": "hotac-local",
+    "JWT_ISSUER": "hotac-local",
+    "AZURE_KEY_VAULT_URL": ""
+  }
+}

@@ -1,0 +1,336 @@
+openapi: 3.1.0
+info:
+  title: HotAC Core Models API
+  version: 1.0.0
+  description: REST API for campaigns, pilots, ships, loadouts, and encounters.
+servers:
+  - url: http://localhost:7071
+paths:
+  /api/campaigns:
+    get:
+      summary: List campaigns
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, paused, completed]
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: offset
+          schema:
+            type: integer
+            default: 0
+      responses:
+        '200':
+          description: Campaign list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  campaigns:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Campaign'
+                  total:
+                    type: integer
+    post:
+      summary: Create campaign
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+                campaign_notes:
+                  type: string
+      responses:
+        '201':
+          description: Campaign created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+
+  /api/campaigns/{id}:
+    get:
+      summary: Get campaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: include_deleted
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Campaign details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+        '404':
+          description: Not found
+    put:
+      summary: Update campaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                status:
+                  type: string
+                version:
+                  type: integer
+      responses:
+        '200':
+          description: Updated
+        '409':
+          description: Version conflict
+    delete:
+      summary: Soft-delete campaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+
+  /api/campaigns/{campaignId}/pilots:
+    get:
+      summary: List pilots in campaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: campaignId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Pilot list
+    post:
+      summary: Add pilot to campaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: campaignId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [player_name]
+              properties:
+                player_name:
+                  type: string
+                pilot_name:
+                  type: string
+                faction:
+                  type: string
+      responses:
+        '201':
+          description: Pilot created
+
+  /api/pilots/{pilotId}/ships:
+    get:
+      summary: List pilot ships
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: pilotId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Ship list
+    post:
+      summary: Create ship for pilot
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: pilotId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chassis]
+              properties:
+                chassis:
+                  type: string
+                shields_max:
+                  type: integer
+                hull_points_max:
+                  type: integer
+                agility:
+                  type: integer
+      responses:
+        '201':
+          description: Ship created
+
+  /api/ships/{shipId}/loadouts:
+    post:
+      summary: Create loadout
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: shipId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weapons:
+                  type: array
+                  items:
+                    type: object
+                upgrades:
+                  type: array
+                  items:
+                    type: object
+                cost_points:
+                  type: integer
+      responses:
+        '201':
+          description: Loadout created
+
+  /api/campaigns/{campaignId}/encounters:
+    get:
+      summary: List campaign encounters
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: campaignId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Encounter list
+    post:
+      summary: Record encounter
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: campaignId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [encounter_date, outcome, pilot_performance]
+              properties:
+                encounter_date:
+                  type: string
+                  format: date
+                enemy_type:
+                  type: string
+                enemy_count:
+                  type: integer
+                outcome:
+                  type: string
+                  enum: [win, loss, draw]
+                pilot_performance:
+                  type: array
+                  items:
+                    type: object
+                encounter_notes:
+                  type: string
+      responses:
+        '201':
+          description: Encounter created
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        version:
+          type: integer

@@ -5,7 +5,21 @@ import type { CreateLoadoutInput, UpdateLoadoutInput } from '../validation/schem
 import { validateLoadout } from '../validation/hotac-rules.ts';
 import { randomUUID } from 'crypto';
 
+async function assertShipExists(shipId: string): Promise<void> {
+  const result = await query<{ id: string }>(
+    `SELECT id FROM ships WHERE id = $1 AND deleted_at IS NULL`,
+    [shipId]
+  );
+  if (!result.rows[0]) {
+    throw Object.assign(new Error(`Referenced ship ${shipId} does not exist`), {
+      code: 'FK_REFERENCE_MISSING',
+      status: 422,
+    });
+  }
+}
+
 export async function createLoadout(shipId: string, input: CreateLoadoutInput): Promise<Loadout> {
+  await assertShipExists(shipId);
   validateLoadout(input);
   const id = randomUUID();
   const result = await query<Loadout>(
@@ -26,6 +40,7 @@ export async function updateLoadout(
   shipId: string,
   input: UpdateLoadoutInput
 ): Promise<Loadout> {
+  await assertShipExists(shipId);
   validateLoadout(input);
   await checkVersion('loadouts', id, input.version);
   const result = await query<Loadout>(
